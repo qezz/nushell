@@ -108,6 +108,7 @@ pub struct CompletionConfig {
     pub algorithm: CompletionAlgorithm,
     pub external: ExternalCompleterConfig,
     pub use_ls_colors: bool,
+    pub use_basename: bool,
 }
 
 impl Default for CompletionConfig {
@@ -120,6 +121,7 @@ impl Default for CompletionConfig {
             algorithm: CompletionAlgorithm::default(),
             external: ExternalCompleterConfig::default(),
             use_ls_colors: true,
+            use_basename: false,
         }
     }
 }
@@ -146,6 +148,7 @@ impl UpdateFromValue for CompletionConfig {
                 "case_sensitive" => self.case_sensitive.update(val, path, errors),
                 "external" => self.external.update(val, path, errors),
                 "use_ls_colors" => self.use_ls_colors.update(val, path, errors),
+                "use_basename" => self.use_basename.update(val, path, errors),
                 _ => errors.unknown_option(path, val),
             }
         }
