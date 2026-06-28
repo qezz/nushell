@@ -303,6 +303,7 @@ pub fn complete_item(
             .and_then(|v| env_to_string("LS_COLORS", v, engine_state, stack).ok());
         get_ls_colors(ls_colors_env_str)
     });
+    let use_basename = engine_state.config.completions.use_basename;
 
     let mut cwds = cwd_pathbufs.clone();
     let mut prefix_len = 0;
@@ -395,11 +396,33 @@ pub fn complete_item(
                 .map(lscolors::Style::to_nu_ansi_term_style)
                 .unwrap_or_default()
         });
-        let (value, display_override) = if let Some(escaped) = escape_path(&path) {
+        // `value` is what gets inserted (full path, escaped if needed). The
+        // default `display_override` preserves existing behavior: show the
+        // unescaped path when escaping changed the inserted value.
+        let (value, full_display_override) = if let Some(escaped) = escape_path(&path) {
             (escaped, Some(path))
         } else {
             (path, None)
         };
+
+        // When `$env.config.completions.use_basename` is enabled, show only the
+        // final path component in the menu (while still inserting the full
+        // path), and realign fuzzy-match highlight indices to the basename.
+        let (display_override, match_indices) = if use_basename {
+            match p.parts.last() {
+                Some(last) => {
+                    let mut name = last.text.clone();
+                    if p.isdir {
+                        name.push(path_separator);
+                    }
+                    (Some(name), last.match_indices.clone())
+                }
+                None => (full_display_override, match_indices),
+            }
+        } else {
+            (full_display_override, match_indices)
+        };
+
         FileSuggestion {
             span,
             path: value,

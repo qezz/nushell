@@ -110,6 +110,7 @@ pub struct CompletionConfig {
     pub use_ls_colors: bool,
     /// Completion results the cache keeps before evicting the least recently used entry; `0` disables it.
     pub cache_size: i64,
+    pub use_basename: bool,
 }
 
 impl Default for CompletionConfig {
@@ -123,6 +124,7 @@ impl Default for CompletionConfig {
             external: ExternalCompleterConfig::default(),
             use_ls_colors: true,
             cache_size: 100,
+            use_basename: false,
         }
     }
 }
@@ -150,6 +152,7 @@ impl UpdateFromValue for CompletionConfig {
                 "external" => self.external.update(val, path, errors),
                 "use_ls_colors" => self.use_ls_colors.update(val, path, errors),
                 "cache_size" => self.cache_size.update(val, path, errors),
+                "use_basename" => self.use_basename.update(val, path, errors),
                 _ => errors.unknown_option(path, val),
             }
         }
